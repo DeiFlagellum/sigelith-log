@@ -33,6 +33,7 @@ one day after the weekly checkpoint.
 | `NNNNNN.json.ots` | OpenTimestamps proof for that file |
 | `<week>.jsonl` | every log entry of the week, one per line (absent for a week without entries) |
 | `<week>.html` | the static week page `https://sigelith.org/checkpoints/<week>/` at publication time |
+| `hourglass-<clock>-<week>.zip` | from 2026-W50, one per clock of Sigelith Hourglass: the genesis, the signed segment records, the full proofs and the cosigner confirmations that reached sigelith.org in that week (the first archive holds everything since the clock started); see [Hourglass archives](#hourglass-archives) |
 | `SHA256SUMS` | SHA-256 of every file above |
 
 ## Checkpoint format — `beattime-checkpoint-v1` (frozen)
@@ -128,6 +129,43 @@ transfer title. Full account: <https://sigelith.org/spec/#incident-2026-09>.
    `https://sigelith.org/api/proof/consistency?first=<older tree_size>&second=<newer tree_size>`
    and verify it against the roots in the files from here, not against the roots echoed by
    the API.
+
+## Hourglass archives
+
+[Sigelith Hourglass](https://sigelith.org/hourglass/) is a clock of sequential work next to
+the log: every segment record is stamped in the log, and the minimum age of an entry is
+computed from the segments after it. From 2026-W50 every release carries one archive per
+clock with what reached sigelith.org in that week (by the time of arrival, UTC):
+
+```
+hourglass-<clock>/genesis.json                                  the clock's genesis
+hourglass-<clock>/segments/NNNNNN.json                          signed record of segment NNNNNN
+hourglass-<clock>/segments/NNNNNN.proof                         its full proof
+hourglass-<clock>/segments/NNNNNN.<cosigner>.confirmation.json  a cosigner's confirmation
+```
+
+The first archive holds everything since the clock started; the genesis is in every archive,
+and every other file is in exactly one release. Forks and confirmations that disagree with the
+published record are left out. Unpack the archives of consecutive weeks into one directory and
+check them with the reference verifier from <https://github.com/DeiFlagellum/sigelith-hourglass>
+(Python standard library only):
+
+```
+python -I reference/hourglass_ref.py verify <directory>/hourglass-<clock> --key <record key>
+```
+
+`verify` checks the whole chain from the genesis. For the minimum age of an entry, copy the
+segments from the one that absorbed it (named in
+`https://sigelith.org/api/hourglass/age?digest=<sha256>`) to the newest one into
+`<dir>/segments/` and run `age <dir>` with the same `--key`.
+
+| clock | operator | record key (Ed25519, base64) |
+|---|---|---|
+| `sigelith` | sigelith.org | `e7y9THJIUKvNKOZHmdBjJ8E0bOKyBFVxxMpAJ8w574Y=`, the log key under [Signing keys](#signing-keys) |
+| `konveria` | beatkey-konveria.org, an independent operator | `9oLckljcjbj/LGhOZEknUe88t+ihPdsUrFDU2ycf++U=` |
+
+After every quarter, from 2026-Q4, the same files also go into the log's record on Zenodo, as
+`hourglass-<clock>-<quarter>.zip`.
 
 ## Bank anchors
 
