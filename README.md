@@ -1,4 +1,4 @@
-# Sigelith public log — checkpoint archive
+# Sigelith public log - checkpoint archive
 
 An independent copy of the signed checkpoints of the Sigelith proof-of-existence log
 (<https://sigelith.org/checkpoints/>). sigelith.org publishes its releases automatically once
@@ -17,8 +17,8 @@ every address below also works under `https://beattime.live`, and every proof is
 BeatTime name keeps verifying. This repository was called `beattime-log` until 27 September
 2026 and was renamed before its first release; GitHub redirects the old address.
 
-Format identifiers inside signed data keep their original names — `beattime-proof-v1`,
-`beattime-entry-v1`, `beattime-checkpoint-v1` — because they are part of the signed bytes.
+Format identifiers inside signed data keep their original names - `beattime-proof-v1`,
+`beattime-entry-v1`, `beattime-checkpoint-v1` - because they are part of the signed bytes.
 Full account: <https://sigelith.org/spec/#naming>.
 
 ## Releases
@@ -34,9 +34,10 @@ one day after the weekly checkpoint.
 | `<week>.jsonl` | every log entry of the week, one per line (absent for a week without entries) |
 | `<week>.html` | the static week page `https://sigelith.org/checkpoints/<week>/` at publication time |
 | `hourglass-<clock>-<week>.zip` | from 2026-W50, one per clock of Sigelith Hourglass: the genesis, the signed segment records, the full proofs and the cosigner confirmations that reached sigelith.org in that week (the first archive holds everything since the clock started); see [Hourglass archives](#hourglass-archives) |
+| `clock-<week>.jsonl` | from 2026-W51: every measurement of the server clock in that week, one JSON object (RFC 8785) per line: `at` (the time by our clock), `status` (`ok`; `drift`, offset over the limit; `error`, no authenticated answer), `server`, `protocol` (`nts`), `offset_us` and `delay_us` in microseconds (a positive offset means our clock was behind) and `stratum`; the text of an error is not published. The first file holds every measurement since 2026-10-06. Before the release the file's SHA-256 is stamped in the log, and the release notes name that entry; after every quarter the file also goes into the log's record on Zenodo. It is our statement about our own measurements, not a confirmation by the time servers; see <https://sigelith.org/spec/#expert>, part D |
 | `SHA256SUMS` | SHA-256 of every file above |
 
-## Checkpoint format — `beattime-checkpoint-v1` (frozen)
+## Checkpoint format - `beattime-checkpoint-v1` (frozen)
 
 A checkpoint file is one JSON object in canonical form (RFC 8785; for the subset used here:
 keys sorted, no whitespace, UTF-8, integers only, no trailing newline).
@@ -95,11 +96,11 @@ ever removed.
 
 | Ed25519 public key (raw, base64) | status | signs |
 |---|---|---|
-| `e7y9THJIUKvNKOZHmdBjJ8E0bOKyBFVxxMpAJ8w574Y=` | current | since 2026-09-21 — every checkpoint in this repository |
+| `e7y9THJIUKvNKOZHmdBjJ8E0bOKyBFVxxMpAJ8w574Y=` | current | since 2026-09-21 - every checkpoint in this repository |
 | `YNVYXDyg3hQGM3F+/ec+ZNmeN1JI/hZX+CxLqyJdyN0=` | retired | 2026-06-15 to 2026-09-21 only |
 
-The retired key was configured on two machines at once — production and a development
-mirror — and the mirror signed and Bitcoin-anchored its own weekly roots for 2026-W25 and
+The retired key was configured on two machines at once - production and a development
+mirror - and the mirror signed and Bitcoin-anchored its own weekly roots for 2026-W25 and
 2026-W30. A signature by that key therefore does not identify a root as ours on its own.
 These two roots are **not** authoritative:
 
@@ -180,7 +181,7 @@ us; a bank anchor adds a record kept by a third party, not a check anyone can ru
 ## Weeks without entries
 
 A week without a single entry has no weekly root and no weekly dump, so there is nothing to
-anchor for it — so far only 2026-W28. The hash chain and the global tree are unaffected:
+anchor for it - so far only 2026-W28. The hash chain and the global tree are unaffected:
 `seq` simply continues with the next entry.
 
 ## What a checkpoint proves, and what it does not
@@ -193,7 +194,9 @@ word for it.
 
 ## License
 
-The checkpoints, log entries and week pages in the releases of this repository, and this
-README, are dedicated to the public domain under
-[CC0 1.0 Universal](LICENSE): copy, mirror and archive them without asking. The quarterly
-archive of the log on Zenodo uses the same licence. Security reports: [SECURITY.md](SECURITY.md).
+The checkpoints, log entries, week pages, clock measurement files and Hourglass archives in the
+releases of this repository, and this README, are dedicated to the public domain under
+[CC0 1.0 Universal](LICENSE): copy, mirror and archive them without asking. For the files of the
+`konveria` clock and cosigner, the dedication is made with the consent of their operator. The
+quarterly archive of the log on Zenodo uses the same licence. Security reports:
+[SECURITY.md](SECURITY.md).
